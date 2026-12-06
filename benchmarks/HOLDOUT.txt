@@ -1,0 +1,35 @@
+WSOA hybrid holdout experiment
+
+The settings below were chosen before inspecting the results. This is an
+engineering benchmark of fixed-budget error. The functions are defined directly
+in hybrid_holdout.py and are not CEC or BBOB benchmark-suite instances.
+
+Each function uses 20 dimensions, two new instances with feasible shifted
+minima and orthonormal rotations, and ten optimizer seeds from 30 to 39. The
+known minimum is zero. Rosenbrock was absent from the earlier 10D experiment.
+No search method receives the optimum or the rotation matrix. Instance
+identifiers are seeds for NumPy's default_rng and are independent of the
+optimizer seeds. The same two transformations (scaled to each domain) are
+used across families.
+
+Three methods each receive exactly 6000 evaluations per run. Corrected WSOA
+and hybrid WSOA use 70 individuals and max_iter=90. The hybrid uses the
+public minimize function with its default polish_fraction=0.25. A digest
+of every candidate coordinate verifies the first 4500 queries are identical
+to corrected WSOA on each pair. The returned point is checked for consistency
+using the known benchmark formula outside the budget. The third comparator
+is the repository's differential evolution implementation (rand/1/bin,
+F=0.5, CR=0.9, 70 individuals). It uses its own initialization from the same
+optimizer seed and the same total budget. All reported errors are the lowest
+value achieved within that budget.
+
+To reproduce from the repository root, install NumPy and run
+    OPENBLAS_NUM_THREADS=1 python benchmarks/hybrid_holdout.py --workers 3
+
+The runner writes one row per function, instance and seed to hybrid_holdout.csv.
+The summary file reports medians and paired win counts by instance. A win in the
+wins column compares hybrid to corrected WSOA. The delta columns subtract
+corrected WSOA error from hybrid error. A negative value favors hybrid. These
+60 pairs are clustered within 6 instances and should not be treated as 60
+independent benchmark problems. One standalone DE implementation is compared.
+No claim against modern adaptive DE, CMA-ES or general black-box solvers follows.

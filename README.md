@@ -7,6 +7,31 @@
 
 [English](README_EN.md) | [中文](README.md)
 
+## 固定评估预算的 WSOA 混合优化器
+
+适用于带有限上下界的连续黑盒最小化。七国种群先搜索多个区域，再从历史最好点沿各坐标正负方向精修。新接口默认将 25% 的评估预算留给精修，一整轮没有改善时步长减半。每次调用目标函数都计入预算，初始化、反向解和未被接受的试探也计入。
+
+从仓库根目录安装并试跑。优化器只依赖 NumPy。
+```bash
+python -m pip install .
+python example_hybrid.py
+python -m unittest -v test_wsoa_hybrid test_stagnation
+```
+
+自定义目标提供 `dim`、`lb`、`ub` 和 `evaluate(x)`。以下示例使用仓库内的[示例函数](example_hybrid.py)。
+
+```python
+from wsoa_hybrid import minimize
+from example_hybrid import ShiftedRastrigin
+
+result = minimize(ShiftedRastrigin(), budget=6000, seed=42, max_iter=90)
+print(result.fitness, result.position, result.n_evals)
+```
+
+`result.history[i]` 是第 `i+1` 次评估结束时的历史最优值。指定 `polish_fraction=0` 可用同一预算运行种群搜索。需要并行时请使用独立进程。旧接口 `WarringStatesOptimizationAlgorithm.optimize` 仍然可用。
+
+[查看独立对照实验和复现命令](benchmarks/README.md)。局部精修有时会错过后续的全局改善，尤其是在当前最优点落入次优盆地时。
+
 ## 引用
 
 如果您在研究中使用了WSOA，请引用以下论文：
@@ -30,7 +55,7 @@
 
 ## 简介
 
-WSOA是一种基于种群的元启发式优化算法，灵感来源于中国战国时期（公元前475年—前221年）的历史博弈。算法中7个子种群分别代表战国七雄（秦、齐、楚、燕、赵、魏、韩），在搜索空间中既竞争又合作，通过"变法图强"、"合纵连横"、"征伐吞并"等机制驱动寻优，最终"大一统"收敛到全局最优解。
+WSOA是一种基于种群的元启发式优化算法，灵感来源于中国战国时期（公元前475年—前221年）的历史博弈。算法中7个子种群分别代表战国七雄（秦、齐、楚、燕、赵、魏、韩），在搜索空间中既竞争又合作，通过"变法图强"、"合纵连横"、"征伐吞并"等机制驱动寻优，在“大一统”阶段进一步改进当前最优解。
 
 ## 算法概述
 

@@ -7,6 +7,31 @@
 
 [English](README_EN.md) | [中文](README.md)
 
+## Evaluation-budgeted WSOA hybrid
+
+Minimize a continuous black-box function with finite box bounds. Seven populations explore the domain, then coordinate search refines the best point they found. By default the final 25% of evaluations are reserved for refinement. The step size halves after a sweep with no improvement. Initialization, opposition points and rejected trials all count toward the budget.
+
+Install and run from the repository root. The optimizer requires only NumPy.
+```bash
+python -m pip install .
+python example_hybrid.py
+python -m unittest -v test_wsoa_hybrid test_stagnation
+```
+
+Provide `dim`, `lb`, `ub` and `evaluate(x)` on your objective. This example uses the included [demo](example_hybrid.py).
+
+```python
+from wsoa_hybrid import minimize
+from example_hybrid import ShiftedRastrigin
+
+result = minimize(ShiftedRastrigin(), budget=6000, seed=42, max_iter=90)
+print(result.fitness, result.position, result.n_evals)
+```
+
+`result.history[i]` is the best value after evaluation `i+1`. Set `polish_fraction=0` to spend the whole budget on WSOA. Use separate processes for parallel runs. The existing `WarringStatesOptimizationAlgorithm.optimize` interface remains available.
+
+See the [holdout benchmark and reproduction commands](benchmarks/README.md). Refining one incumbent can sacrifice later gains from exploring other basins.
+
 ## Citation
 
 If you use WSOA in your research, please cite the following paper:
@@ -30,7 +55,7 @@ If you use WSOA in your research, please cite the following paper:
 
 ## Introduction
 
-WSOA is a population-based metaheuristic optimization algorithm inspired by the historical dynamics of the Warring States period (475–221 BC) in ancient China. Seven subpopulations (representing the seven states: Qin, Qi, Chu, Yan, Zhao, Wei, Han) compete and cooperate in the search space, ultimately converging to the global optimum through a process of "unification".
+WSOA is a population-based metaheuristic optimization algorithm inspired by the historical dynamics of the Warring States period (475–221 BC) in ancient China. Seven subpopulations (representing the seven states: Qin, Qi, Chu, Yan, Zhao, Wei, Han) compete and cooperate in the search space, and refine the best solution found during the final unification phase.
 
 ## Algorithm Overview
 

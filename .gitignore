@@ -3,3 +3,8 @@ __pycache__/
 *.pyo
 .DS_Store
 run_all.log
+
+# Local Python build outputs
+build/
+dist/
+*.egg-info/

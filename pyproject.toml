@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wsoa-hybrid"
+version = "0.1.0"
+description = "Seven-state population search with evaluation-budgeted coordinate refinement"
+readme = "README_EN.md"
+requires-python = ">=3.8"
+license = {file = "LICENSE"}
+dependencies = ["numpy>=1.20"]
+
+[project.urls]
+Repository = "https://github.com/supergroupli/Warring-States-Optimization-Algorithm-WSOA"
+
+[tool.setuptools]
+py-modules = ["warring_states_algorithm", "wsoa_hybrid"]

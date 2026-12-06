@@ -84,12 +84,15 @@ class State:
         # 综合国力 = 60%最优适应度 + 40%平均适应度（越小越强）
         self.national_power = 0.6 * self.best_individual.fitness + 0.4 * self.avg_fitness
 
-        # 停滞检测
-        if self.best_individual.fitness < self.prev_best_fit * 0.9999:
+    def record_generation(self):
+        """按代记录停滞，国力统计在一代内可以刷新多次。"""
+        current = self.best_individual.fitness
+        previous = self.prev_best_fit
+        if previous == np.inf or previous - current > abs(previous) * 1e-4:
             self.stagnation = 0
         else:
             self.stagnation += 1
-        self.prev_best_fit = self.best_individual.fitness
+        self.prev_best_fit = current
 
 
 # ============================================================
@@ -335,6 +338,8 @@ class WarringStatesOptimizationAlgorithm:
 
             state = State(self.STATE_NAMES[i], i, individuals, lb, ub)
             state.update_stats()
+            if state.alive:
+                state.record_generation()
             self.states.append(state)
 
         if self.verbose:
@@ -742,10 +747,6 @@ class WarringStatesOptimizationAlgorithm:
             if t % 7 == 0 and len(alive_states) > 2:
                 self._distant_ally_near_attack(func, t_ratio)
 
-            # 策略自适应 (每25代检查)
-            if t % 25 == 0 and t > 0 and len(alive_states) > 1:
-                self._strategy_adaptation()
-
             # 动态资源再分配 (每30代)
             if t % 30 == 0 and t > 0 and len(alive_states) > 2:
                 self._resource_rebalance(func, t_ratio)
@@ -753,6 +754,14 @@ class WarringStatesOptimizationAlgorithm:
             # 征伐吞并
             if (t + 1) % self.annex_cycle == 0 and len(alive_states) > 1:
                 self._annex_weakest(func)
+
+            for state in self.states:
+                if state.alive:
+                    state.record_generation()
+
+            # 策略自适应 (每25代检查)
+            if t % 25 == 0 and t > 0:
+                self._strategy_adaptation()
 
             self.convergence_curve.append(self.global_best.fitness)
 
